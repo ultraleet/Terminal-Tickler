@@ -1,0 +1,10 @@
+# viewer
+rich>=13.7
+Pillow>=10
+# notifier (Windows only)
+winrt-runtime; sys_platform == "win32"
+winrt-Windows.Foundation; sys_platform == "win32"
+winrt-Windows.Foundation.Collections; sys_platform == "win32"
+winrt-Windows.ApplicationModel; sys_platform == "win32"
+winrt-Windows.UI.Notifications; sys_platform == "win32"
+winrt-Windows.UI.Notifications.Management; sys_platform == "win32"

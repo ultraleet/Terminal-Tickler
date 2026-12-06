@@ -1,0 +1,38 @@
+{
+  "_comment": "Merge into Windows Terminal settings.json: the profile goes in profiles.list, the scheme in schemes. Fix the paths.",
+  "profile": {
+    "name": "Terminal Tickler",
+    "commandline": "py -3 C:\\terminal-tickler\\viewer.py --config C:\\terminal-tickler\\config.toml --theme amber",
+    "startingDirectory": "C:\\terminal-tickler",
+    "colorScheme": "Amber CRT",
+    "font": { "face": "VT323", "size": 20 },
+    "experimental.retroTerminalEffect": true,
+    "cursorShape": "vintage",
+    "padding": "12",
+    "scrollbarState": "hidden",
+    "closeOnExit": "never"
+  },
+  "scheme": {
+    "name": "Amber CRT",
+    "background": "#120C00",
+    "foreground": "#FFB000",
+    "cursorColor": "#FFB000",
+    "selectionBackground": "#5A3E00",
+    "black": "#120C00",
+    "red": "#FF8C00",
+    "green": "#FFB000",
+    "yellow": "#FFC640",
+    "blue": "#C88A00",
+    "purple": "#FFD060",
+    "cyan": "#FFC640",
+    "white": "#FFB000",
+    "brightBlack": "#8A5F00",
+    "brightRed": "#FFA640",
+    "brightGreen": "#FFC640",
+    "brightYellow": "#FFE0A0",
+    "brightBlue": "#FFB000",
+    "brightPurple": "#FFE0A0",
+    "brightCyan": "#FFE0A0",
+    "brightWhite": "#FFE8C0"
+  }
+}

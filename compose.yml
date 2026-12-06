@@ -1,0 +1,11 @@
+services:
+  terminal-tickler:
+    build: .
+    container_name: terminal-tickler
+    restart: unless-stopped
+    environment:
+      - DISCORD_TOKEN=${DISCORD_TOKEN}   # put DISCORD_TOKEN=... in a .env file next to this
+    volumes:
+      - ./config.toml:/config/config.toml:ro
+    ports:
+      - "7777:7777"

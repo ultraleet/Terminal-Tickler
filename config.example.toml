@@ -1,0 +1,41 @@
+# Terminal Tickler configuration. Copy to config.toml on each machine.
+# Each program reads only its own section, so one shared file is fine.
+# The same token must appear in all three sections.
+
+[hub]                         # hub_bot.py (on the UCS, or the PC)
+host = "0.0.0.0"              # listen on all interfaces; firewall it to your LAN
+port = 7777
+token = "change-me-to-a-long-random-string"   # e.g. python -c "import secrets; print(secrets.token_urlsafe(32))"
+history = 200                 # messages replayed to a viewer when it connects
+
+[discord]
+# The bot token is NOT stored here: set the DISCORD_TOKEN environment variable.
+guild_id = 0                       # your server (right-click server icon > Copy Server ID)
+my_user_id = 0                     # you (right-click your name > Copy User ID); highlights mentions + Spotify
+channels = []                      # empty = every channel the bot can see; else names or IDs to include
+muted_channels = []                # names or IDs to hide, e.g. ["bot-spam"]
+show_spotify = true                # needs the Presence intent; reads YOUR Spotify activity from Discord
+images = true                      # draw posted images / link previews in the feed
+image_max = 2                      # pictures per message
+
+[notifier]                    # notifier.py (on the Windows PC)
+hub_host = "127.0.0.1"        # IP / hostname of the machine running hub_bot.py
+hub_port = 7777
+token = "change-me-to-a-long-random-string"
+apps = ["Discord"]            # only toasts from these apps are forwarded; everything else is ignored
+skip_servers = []             # put your own server's name here - the bot already shows it
+forward_server_mentions = true  # mentions in OTHER servers (they arrive as toasts too)
+skip_existing = true          # don't replay toasts already in the notification centre at startup
+poll_seconds = 2
+
+[viewer]                      # viewer.py (on the PC, a Pi, or over SSH)
+hub_host = "127.0.0.1"
+hub_port = 7777
+token = "change-me-to-a-long-random-string"
+theme = "amber"               # amber | green | color
+typing_cps = 25               # average typing speed, characters per second (0 = off)
+typing_max_seconds = 6        # long messages speed up so none takes longer than this
+typing_style = "human"        # human (uneven, with pauses) | steady
+image_style = "blocks"        # blocks (shaded, sharpest) | braille (dot matrix) | ascii
+image_rows = 16               # picture height in text rows
+image_scan_seconds = 1.5      # time for a picture to print in, top to bottom
