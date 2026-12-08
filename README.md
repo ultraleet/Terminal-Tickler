@@ -166,7 +166,7 @@ Press Win+R, type `shell:startup`, and create two shortcuts there:
 ## Viewer options
 
 ```
-viewer.py --theme amber|green|color     # amber default; color gives each server its own hue
+viewer.py --theme bios                  # or set theme in config.toml; see list below
 viewer.py --no-side                     # feed only, no voice / now-playing column
 viewer.py --cps 15                      # slower typing (default 25 human / 60 steady; typing_cps in config)
 viewer.py --no-typing                   # messages appear instantly
@@ -197,6 +197,25 @@ plain VT100 escape codes. To send to a serial port from a Pi:
 stty -F /dev/ttyUSB0 9600 cs8 -parenb -cstopb
 python3 viewer.py --config config.toml --plain --width 80 > /dev/ttyUSB0
 ```
+
+## Themes
+
+Set `theme` under `[viewer]` in `config.toml`, then restart. Each theme paints its own background,
+so there's no need to change the Windows Terminal colour scheme.
+
+| Theme | Look |
+|---|---|
+| `amber` | Amber phosphor terminal |
+| `green` | Green phosphor terminal |
+| `mono` | Grey on black, white-phosphor monitor |
+| `dos` | MS-DOS VGA text mode: grey on black, servers in VGA colours |
+| `bios` | Award-BIOS setup screen: white on blue, yellow names, red highlight bar, double lines |
+| `norton` | Norton Commander: cyan on blue, cyan selection bar |
+| `win95` | Windows 95: grey windows with navy title bars on the #008080 teal desktop |
+| `teal` | Flat Windows 95 teal, black text, navy highlight |
+| `mirc` | mIRC (1995): black on white, mIRC nick colours |
+| `matrix` | The Matrix (1999): code green on black |
+| `color` | Modern full colour |
 
 ## Limits and next steps
 

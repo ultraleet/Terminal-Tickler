@@ -20,16 +20,54 @@ from datetime import datetime
 
 import common
 
+# Each theme paints its own background, so it looks the same whatever Windows Terminal scheme is set.
+# VGA 16-colour palette for the DOS-era themes:
+#   0000AA blue  00AAAA cyan  AAAAAA lt grey  555555 dk grey  5555FF lt blue  55FF55 lt green
+#   55FFFF lt cyan  FF5555 lt red  FF55FF lt magenta  FFFF55 yellow  FFFFFF white
 THEMES = {
-    "amber": {"base": "#ffb000", "dim": "#8a5f00", "accent": "bold #ffd060", "mention": "bold #1a1200 on #ffb000",
-              "dm": "bold #ffd060", "servers": None, "border": "#8a5f00",
-              "img": ((18, 12, 0), (255, 190, 40))},
-    "green": {"base": "#33ff66", "dim": "#1a8033", "accent": "bold #a0ffb8", "mention": "bold #001a06 on #33ff66",
-              "dm": "bold #a0ffb8", "servers": None, "border": "#1a8033",
-              "img": ((0, 18, 6), (90, 255, 130))},
-    "color": {"base": "grey89", "dim": "grey50", "accent": "bold white", "mention": "bold black on yellow",
-              "dm": "bold bright_magenta", "border": "grey37",
-              "servers": ["cyan", "green", "yellow", "bright_blue", "bright_red", "bright_cyan", "orange1"],
+    # ~1980s terminal phosphors
+    "amber": {"bg": "#120c00", "base": "#ffb000", "dim": "#8a5f00", "accent": "bold #ffd060",
+              "mention": "bold #1a1200 on #ffb000", "dm": "bold #ffd060", "border": "#8a5f00",
+              "box": "rounded", "servers": None, "img": ((18, 12, 0), (255, 190, 40))},
+    "green": {"bg": "#000a00", "base": "#33ff33", "dim": "#1a7f1a", "accent": "bold #b3ffb3",
+              "mention": "bold #001100 on #33ff33", "dm": "bold #b3ffb3", "border": "#1a7f1a",
+              "box": "rounded", "servers": None, "img": ((0, 10, 0), (80, 255, 80))},
+    "mono": {"bg": "#0a0a0a", "base": "#bcbcbc", "dim": "#5c5c5c", "accent": "bold #ffffff",
+             "mention": "bold #000000 on #c8c8c8", "dm": "bold #ffffff", "border": "#5c5c5c",
+             "box": "square", "servers": None, "img": ((10, 10, 10), (235, 235, 235))},
+    # MS-DOS / PC text mode, late 80s - 90s
+    "dos": {"bg": "#000000", "base": "#aaaaaa", "dim": "#555555", "accent": "bold #ffffff",
+            "mention": "bold #000000 on #aaaaaa", "dm": "bold #ffff55", "border": "#aaaaaa",
+            "box": "square", "servers": ["#55ffff", "#55ff55", "#ffff55", "#ff55ff", "#5555ff", "#ff5555"],
+            "img": ((0, 0, 0), (255, 255, 255))},
+    "bios": {"bg": "#0000aa", "base": "#ffffff", "dim": "#aaaaaa", "accent": "bold #ffff55",
+             "mention": "bold #ffffff on #aa0000", "dm": "bold #55ffff", "border": "#ffffff",
+             "box": "double", "servers": None, "img": ((0, 0, 170), (255, 255, 255))},
+    "norton": {"bg": "#0000aa", "base": "#55ffff", "dim": "#00aaaa", "accent": "bold #ffffff",
+               "mention": "bold #000000 on #00aaaa", "dm": "bold #ffff55", "border": "#55ffff",
+               "box": "double", "servers": None, "img": ((0, 0, 170), (85, 255, 255))},
+    # Windows 95 era
+    "win95": {"desktop": "#008080", "bg": "#c0c0c0", "base": "#000000", "dim": "#404040",
+              "accent": "bold #000000", "title": "bold #ffffff on #000080",
+              "mention": "bold #ffffff on #000080", "dm": "bold #800080", "border": "#808080", "titlebar": True,
+              "box": "square", "servers": ["#000080", "#800000", "#008000", "#800080", "#808000", "#008080"],
+              "img": ((0, 0, 0), (255, 255, 255))},
+    "teal": {"bg": "#008080", "base": "#000000", "dim": "#002424", "accent": "bold #000000",
+             "title": "bold #ffffff on #000080",
+             "mention": "bold #ffffff on #000080", "dm": "bold #ffffff", "border": "#000000",
+             "box": "square", "servers": None, "img": ((0, 50, 50), (255, 255, 255))},
+    "mirc": {"bg": "#ffffff", "base": "#000000", "dim": "#7f7f7f", "accent": "bold #000000",
+             "mention": "bold #ffffff on #fc0000", "dm": "bold #9c009c", "border": "#7f7f7f",
+             "box": "square", "servers": ["#00007f", "#009300", "#fc0000", "#9c009c", "#fc7f00", "#009393"],
+             "img": ((0, 0, 0), (255, 255, 255))},
+    "matrix": {"bg": "#000000", "base": "#00ff41", "dim": "#008f11", "accent": "bold #d0ffd8",
+               "mention": "bold #000000 on #00ff41", "dm": "bold #d0ffd8", "border": "#005f0b",
+               "box": "heavy", "servers": None, "img": ((0, 0, 0), (0, 255, 65))},
+    # modern, full colour
+    "color": {"bg": "#000000", "base": "grey89", "dim": "grey50", "accent": "bold white",
+              "mention": "bold black on yellow", "dm": "bold bright_magenta", "border": "grey37",
+              "box": "rounded", "servers": ["#5fd7ff", "#87d75f", "#ffd75f", "#d787ff", "#ff8787", "#5fffd7",
+                                            "#ffaf5f"],
               "img": ((0, 0, 0), (235, 235, 235))},
 }
 
@@ -185,6 +223,23 @@ def make_renderer(console, state: State, theme: dict, no_side: bool = False, bli
     from rich.style import Style
     from rich.text import Text
 
+    from rich import box as rbox
+    BOX = {"rounded": rbox.ROUNDED, "square": rbox.SQUARE, "double": rbox.DOUBLE, "heavy": rbox.HEAVY}[theme["box"]]
+    PANEL_STYLE = f"on {theme['bg']}"
+    TITLE = theme.get("title", theme["accent"])
+    DESKTOP = theme.get("desktop")
+    TITLEBAR = theme.get("titlebar", False)  # full-width, left-aligned title bars (Windows 95 style)
+    size = {"side": 30}  # outer width of the side column, set in render()
+
+    def title_of(label: str, outer_width: int):
+        """Panel title: a centred label, or a full-width Windows-style title bar."""
+        if not TITLEBAR:
+            return Text(f" {label.upper()} ", style=TITLE), "center"
+        n = max(len(label) + 2, outer_width - 4)
+        buttons = "_ X "
+        bar = f" {label}"
+        bar = bar + " " * max(1, n - len(bar) - len(buttons)) + buttons
+        return Text(bar[:n], style=TITLE), "left"  # if set: panels become "windows" with a margin of desktop colour
     dark, bright = theme["img"]
     shades = [Color.from_rgb(*(round(d + (b - d) * (v / 255) ** 1.1) for d, b in zip(dark, bright)))
               for v in range(256)]
@@ -274,9 +329,10 @@ def make_renderer(console, state: State, theme: dict, no_side: bool = False, bli
             picked.append(txt)
             rows_left -= rows
         body = Group(*([Text("")] * rows_left), *reversed(picked)) if picked else Text("no messages yet", style=theme["dim"])
-        title = Text(" DISCORD ", style=theme["accent"])
+        title, align = title_of("Discord", width + 4)
         sub = Text(f" {state.status} | {datetime.now():%H:%M} ", style=theme["dim"])
-        return Panel(body, title=title, subtitle=sub, subtitle_align="right",
+        return Panel(body, title=title, title_align=align, subtitle=sub, subtitle_align="right", box=BOX,
+                     style=PANEL_STYLE,
                      border_style=theme["border"], padding=(0, 1))
 
     def voice_panel():
@@ -288,7 +344,9 @@ def make_renderer(console, state: State, theme: dict, no_side: bool = False, bli
                 t.append("\n")
             t.append(f"{channel}\n", style=theme["accent"])
             t.append("\n".join(f"  {p}" for p in people))
-        return Panel(t, title=Text(" VOICE ", style=theme["accent"]), border_style=theme["border"], padding=(0, 1))
+        title, align = title_of("Voice", size["side"])
+        return Panel(t, title=title, title_align=align, border_style=theme["border"], padding=(0, 1),
+                     box=BOX, style=PANEL_STYLE)
 
     def track_panel():
         tr = state.track
@@ -298,17 +356,30 @@ def make_renderer(console, state: State, theme: dict, no_side: bool = False, bli
             t.append(str(tr.get("artist") or ""))
         else:
             t = Text("nothing playing", style=theme["dim"])
-        return Panel(t, title=Text(" NOW PLAYING ", style=theme["accent"]), border_style=theme["border"], padding=(0, 1))
+        title, align = title_of("Now Playing", size["side"])
+        return Panel(t, title=title, title_align=align, border_style=theme["border"],
+                     padding=(0, 1), box=BOX, style=PANEL_STYLE)
+
+    def window(panel, pad):
+        """Put a panel on the 'desktop' (themes with a desktop colour, e.g. win95)."""
+        if not DESKTOP:
+            return panel
+        from rich.padding import Padding
+        return Padding(panel, pad, style=f"on {DESKTOP}", expand=True)
 
     def render():
         w, h = console.size
+        dx, dy = (3, 2) if DESKTOP else (0, 0)  # extra columns / rows taken by the desktop margin
         if no_side:
-            return feed_panel(w - 4, h - 2)
+            return window(feed_panel(w - 4 - dx - 1, h - 2 - dy), (1, 2, 1, 2))
         side_w = max(26, w // 4)
+        size["side"] = side_w - dx
         layout = Layout()
         layout.split_row(Layout(name="feed"), Layout(name="side", size=side_w))
-        layout["side"].split_column(Layout(voice_panel(), name="voice"), Layout(track_panel(), name="np", size=4))
-        layout["feed"].update(feed_panel(w - side_w - 4, h - 2))
+        layout["side"].split_column(
+            Layout(window(voice_panel(), (1, 2, 0, 1)), name="voice"),
+            Layout(window(track_panel(), (1, 2, 1, 1)), name="np", size=4 + dy))
+        layout["feed"].update(window(feed_panel(w - side_w - 4 - dx, h - 2 - dy), (1, 1, 1, 2)))
         return layout
 
     return render

@@ -32,7 +32,7 @@ poll_seconds = 2
 hub_host = "127.0.0.1"
 hub_port = 7777
 token = "change-me-to-a-long-random-string"
-theme = "amber"               # amber | green | color
+theme = "amber"               # amber green mono dos bios norton win95 teal mirc matrix color
 typing_cps = 25               # average typing speed, characters per second (0 = off)
 typing_max_seconds = 6        # long messages speed up so none takes longer than this
 typing_style = "human"        # human (uneven, with pauses) | steady
